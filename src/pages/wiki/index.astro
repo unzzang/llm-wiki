@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import WikiGraph from '../../components/WikiGraph.astro';
+
+const wikis = await getCollection('wiki');
+---
+
+<!doctype html>
+<html lang="ko">
+	<head>
+		<BaseHead title="LLM Wiki" description="AI와 함께 구축하는 지식 베이스" />
+	</head>
+	<body>
+		<Header />
+		<main style="max-width: 720px; margin: 2rem auto; padding: 0 1rem;">
+			<h1>LLM Wiki</h1>
+			<p>개념과 지식을 연결해 축적하는 마크다운 위키입니다.</p>
+
+			<!-- 지식 그래프 뷰 추가 -->
+			<WikiGraph />
+
+			<ul style="list-style: none; padding: 0; display: grid; gap: 1rem;">
+				{wikis.map((entry) => (
+					<li style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem;">
+						<a href={`/wiki/${entry.id}/`} style="text-decoration: none; color: inherit;">
+							<span style="font-size: 0.8rem; color: #6b7280;">{entry.data.category}</span>
+							<h2 style="margin: 0.25rem 0; font-size: 1.25rem;">{entry.data.title}</h2>
+							<p style="margin: 0; color: #4b5563; font-size: 0.95rem;">{entry.data.summary}</p>
+						</a>
+					</li>
+				))}
+			</ul>
+		</main>
+		<Footer />
+	</body>
+</html>

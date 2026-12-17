@@ -1,0 +1,47 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+export async function getStaticPaths() {
+	const wikis = await getCollection('wiki');
+	return wikis.map((entry) => ({
+		params: { slug: entry.id },
+		props: { entry },
+	}));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@type": "Article",
+	"headline": entry.data.title,
+	"description": entry.data.summary,
+	"dateModified": entry.data.updatedDate?.toISOString(),
+};
+---
+
+<!doctype html>
+<html lang="ko">
+	<head>
+		<BaseHead title={entry.data.title} description={entry.data.summary} />
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+	</head>
+	<body>
+		<Header />
+		<main style="max-width: 720px; margin: 2rem auto; padding: 0 1rem;">
+			<article>
+				<div style="font-size: 0.85rem; color: #6b7280;">Wiki / {entry.data.category}</div>
+				<h1>{entry.data.title}</h1>
+				<blockquote style="background: #f9fafb; border-left: 4px solid #3b82f6; padding: 0.75rem 1rem; margin: 1rem 0;">
+					{entry.data.summary}
+				</blockquote>
+				<Content />
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>

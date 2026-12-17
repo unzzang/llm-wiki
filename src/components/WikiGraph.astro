@@ -1,0 +1,62 @@
+<div id="wiki-graph-wrapper" style="border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; margin-bottom: 2rem; background: #fafafa;">
+	<div style="padding: 0.6rem 1rem; border-bottom: 1px solid #e5e7eb; font-size: 0.85rem; color: #4b5563; display: flex; justify-content: space-between;">
+		<span><strong>Knowledge Graph</strong> (드래그: 이동 · 휠: 확대/축소 · 클릭: 문서 열기)</span>
+		<span id="graph-stats"></span>
+	</div>
+	<div id="wiki-graph" style="width: 100%; height: 360px;"></div>
+</div>
+
+<script is:inline src="https://unpkg.com/force-graph"></script>
+
+<script is:inline>
+	async function initWikiGraph() {
+		const container = document.getElementById('wiki-graph');
+		const statsEl = document.getElementById('graph-stats');
+		if (!container || typeof ForceGraph === 'undefined') return;
+
+		const res = await fetch('/graph.json');
+		const data = await res.json();
+
+		if (statsEl) {
+			statsEl.textContent = `노드 ${data.nodes.length}개 · 연결 ${data.links.length}개`;
+		}
+
+		const graph = ForceGraph()(container)
+			.width(container.clientWidth)
+			.height(360)
+			.graphData(data)
+			.nodeId('id')
+			.nodeLabel('title')
+			.nodeAutoColorBy('category')
+			.nodeRelSize(6)
+			.linkDirectionalArrowLength(4)
+			.linkDirectionalArrowRelPos(1)
+			.linkColor(() => '#cbd5e1')
+			.nodeCanvasObject((node, ctx, globalScale) => {
+				const label = node.title;
+				const fontSize = 12 / globalScale;
+				ctx.font = `${fontSize}px Sans-Serif`;
+
+				// 노드 원 그리기
+				ctx.beginPath();
+				ctx.arc(node.x, node.y, 5, 0, 2 * Math.PI, false);
+				ctx.fillStyle = node.color || '#3b82f6';
+				ctx.fill();
+
+				// 노드 아래 제목 텍스트 표시
+				ctx.textAlign = 'center';
+				ctx.textBaseline = 'top';
+				ctx.fillStyle = '#1f2937';
+				ctx.fillText(label, node.x, node.y + 7);
+			})
+			.onNodeClick((node) => {
+				if (node.url) window.location.href = node.url;
+			});
+
+		window.addEventListener('resize', () => {
+			graph.width(container.clientWidth);
+		});
+	}
+
+	initWikiGraph();
+</script>
